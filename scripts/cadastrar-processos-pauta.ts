@@ -124,6 +124,16 @@ const CADASTROS: Cadastro[] = [
       "Origem: processo 25101276-1, não cadastrado no painel e sem deliberação no banco de julgados; o tipo do processo de origem (registrado como auditoria especial) está A CONFIRMAR.",
   },  // Pauta de 09 a 13/11/2026
   { numero: "24101085-8", tipo: "AUDITORIA_ESPECIAL", camara: "SEGUNDA", relator: "Valdecir Pascoal", orgao: "Goiana", exercicio: "2024", bancas: [FC] },
+  // Pauta de 30/11 a 04/12/2026
+  {
+    numero: "24100529-2RO001", tipo: "PRESTACAO_CONTAS_GOVERNO", camara: "PLENO", relator: "Rodrigo Novaes",
+    orgao: "Itamaracá", exercicio: "2023", bancas: [FC],
+    recurso: { tipo: "RECURSO_ORDINARIO" },
+    objetoExtra:
+      "Origem: Prestação de Contas de Governo nº 24100529-2 (Itamaracá, 2023), parecer prévio pela rejeição (2ª Câmara, 13/10/2025, Rel. Marcos Loreto); não cadastrada no painel. Recorrente: Paulo Batista Andrade (ex-prefeito).",
+  },
+  { numero: "26100338-0", tipo: "AUDITORIA_ESPECIAL", camara: "SEGUNDA", relator: "Eduardo Porto", orgao: "Ipojuca", exercicio: "2026", bancas: [FC] },
+  { numero: "26101252-6", tipo: "MEDIDA_CAUTELAR", camara: "SEGUNDA", relator: "Valdecir Pascoal", orgao: "São José do Egito", exercicio: "2026", bancas: [PR] },
   // Pauta de 16 a 20/11/2026
   {
     numero: "23100067-4RO001", tipo: "DENUNCIA", camara: "PLENO", relator: "Eduardo Porto",
