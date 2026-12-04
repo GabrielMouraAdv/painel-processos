@@ -44,7 +44,7 @@ type Cadastro = {
 
 // Orgaos criados se ainda nao existirem no painel.
 const ORGAO_NOVO = "Secretaria de Saúde do Recife";
-const ORGAOS_NOVOS = [ORGAO_NOVO, "Pombos"];
+const ORGAOS_NOVOS = [ORGAO_NOVO, "Pombos", "Autarquia Municipal de Segurança, Trânsito e Transporte de São Bento do Una"];
 const PR = "porto-rodrigues";
 const FC = "filipe-campos";
 
@@ -147,6 +147,26 @@ const CADASTROS: Cadastro[] = [
     orgao: "Autarquia Municipal de Trânsito e Transportes de Ipojuca", exercicio: "2026", bancas: [FC],
     objetoExtra: "Cautelar NÃO concedida por decisão interlocutória de 10/11/2026 (Cons. Eduardo Lyra Porto); mérito em pauta da 2ª Câmara em 19/11/2026.",
   },
+  // Pauta de 07 a 11/12/2026 (admissao de pessoal segue a convencao do painel: tipo AUDITORIA_ESPECIAL)
+  {
+    numero: "20100025-8RO001", tipo: "AUDITORIA_ESPECIAL", camara: "PLENO", relator: "Marcos Loreto",
+    orgao: "Olinda", exercicio: "2017-2019", bancas: [PR],
+    recurso: { tipo: "RECURSO_ORDINARIO", origem: "20100025-8" },
+  },
+  {
+    numero: "20100025-8RO002", tipo: "AUDITORIA_ESPECIAL", camara: "PLENO", relator: "Marcos Loreto",
+    orgao: "Olinda", exercicio: "2017-2019", bancas: [PR],
+    recurso: { tipo: "RECURSO_ORDINARIO", origem: "20100025-8" },
+  },
+  {
+    numero: "23100346-8RO001", tipo: "TERMO_AJUSTE_GESTAO", camara: "PLENO", relator: "Marcos Loreto",
+    orgao: "Altinho", exercicio: null, bancas: [PR],
+    recurso: { tipo: "RECURSO_ORDINARIO" },
+    objetoExtra: "Origem: Termo de Ajuste de Gestão nº 23100346-8 (transporte escolar, Prefeitura de Altinho), não cadastrado no painel.",
+  },
+  { numero: "26100310-0", tipo: "AUDITORIA_ESPECIAL", camara: "PRIMEIRA", relator: "Ranilson Ramos", orgao: "Cabo de Santo Agostinho", exercicio: "2026", bancas: [PR] },
+  { numero: "26100367-7", tipo: "AUDITORIA_ESPECIAL", camara: "PRIMEIRA", relator: "Marcos Flavio", orgao: "Autarquia de Mobilidade, Trânsito e Transporte de Caruaru", exercicio: "2025", bancas: [PR] },
+  { numero: "26100835-3", tipo: "AUDITORIA_ESPECIAL", camara: "SEGUNDA", relator: "Marcos Flavio", orgao: "Autarquia Municipal de Segurança, Trânsito e Transporte de São Bento do Una", exercicio: "2025", bancas: [PR] },
 ];
 
 const NOME_RECURSO: Record<string, string> = {
