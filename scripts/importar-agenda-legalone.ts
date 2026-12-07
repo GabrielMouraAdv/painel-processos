@@ -25,6 +25,11 @@
  *   npx.cmd tsx scripts/importar-agenda-legalone.ts --arquivo "C:\caminho\agenda.json" --gravar
  *   --sigla HA           agenda de um advogado so, itens sem a sigla na frente (Porto e Rodrigues)
  *   --desde aaaa-mm-dd   ignora compromissos anteriores a esse dia
+ *   --espelhar aaaa-mm-dd aaaa-mm-dd <copia.json>
+ *                        a leitura cobre esses dias da agenda (dia em que o item esta lancado):
+ *                        os itens ja importados das mesmas siglas, lancados nesse intervalo, que
+ *                        nao vieram nesta leitura (remarcados, renomeados ou apagados no Legal One)
+ *                        sao removidos do painel; a copia deles vai para <copia.json>.
  */
 import fs from "node:fs";
 import { PrismaClient } from "@prisma/client";
@@ -91,6 +96,10 @@ function diaDoCompromisso(item: ItemAgenda): { dia: string; doPrazo: boolean } {
   if (!m[3] && dias < -300) {
     ano = String(Number(ano) + 1);
     iso = `${ano}-${mes}-${d}`;
+  } else if (!m[3] && dias > 300) {
+    // Prazo de novembro num item remarcado para janeiro: e o ano anterior (ja vencido).
+    ano = String(Number(ano) - 1);
+    iso = `${ano}-${mes}-${d}`;
   }
   if (isNaN(new Date(`${iso}T12:00:00Z`).getTime())) return { dia: item.dia, doPrazo: false };
   // Prazo anterior ao dia em que o item foi agendado (item remarcado ou lembrete tardio):
@@ -144,6 +153,13 @@ async function main() {
     return usuarios.find((u) => re.test(u.nome) && u.role === "ADVOGADO") ?? usuarios.find((u) => re.test(u.nome)) ?? null;
   };
 
+  const iEsp = args.indexOf("--espelhar");
+  const espelho = iEsp >= 0 ? { ini: args[iEsp + 1], fim: args[iEsp + 2], copia: args[iEsp + 3] } : null;
+  if (espelho && !(/^\d{4}-\d{2}-\d{2}$/.test(espelho.ini) && /^\d{4}-\d{2}-\d{2}$/.test(espelho.fim) && espelho.copia)) {
+    throw new Error("Uso: --espelhar aaaa-mm-dd aaaa-mm-dd <copia.json>");
+  }
+  const vistos = new Set<string>(); // advogadoId|titulo|dia do compromisso
+
   let criados = 0, pulados = 0, semUsuario = 0, vinculadosTce = 0, vinculadosJud = 0;
   const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Recife", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   for (const item of itens) {
@@ -164,6 +180,7 @@ async function main() {
     if (tce) vinculadosTce++;
     if (jud) vinculadosJud++;
 
+    vistos.add(`${u.id}|${titulo}|${dia}`);
     const ini = new Date(`${dia}T00:00:00Z`), fim = new Date(`${dia}T23:59:59Z`);
     const existe = await prisma.compromisso.findFirst({
       where: { escritorioId: escritorio.id, advogadoId: u.id, titulo, dataInicio: { gte: ini, lte: fim } },
@@ -192,6 +209,27 @@ async function main() {
       });
     }
     criados++;
+  }
+  if (espelho) {
+    // Itens importados antes, das siglas desta leitura, lancados no intervalo lido, que sumiram.
+    const siglas = [...new Set(itens.map((i) => i.sigla.toUpperCase()))];
+    const antigos = await prisma.compromisso.findMany({
+      where: { escritorioId: escritorio.id, OR: siglas.map((sg) => ({ descricao: { startsWith: `Importado da agenda do Legal One (${sg})` } })) },
+    });
+    const sumidos = antigos.filter((c) => {
+      const lancado = /lançado no dia (\d{4}-\d{2}-\d{2})/.exec(c.descricao ?? "")?.[1];
+      if (!lancado || lancado < espelho.ini || lancado > espelho.fim) return false;
+      const diaC = c.diaInteiro
+        ? c.dataInicio.toISOString().slice(0, 10)
+        : new Date(c.dataInicio.getTime() - 3 * 3600e3).toISOString().slice(0, 10);
+      return !vistos.has(`${c.advogadoId}|${c.titulo}|${diaC}`);
+    });
+    for (const c of sumidos) console.log(`  - remover (nao esta mais assim no Legal One): ${c.dataInicio.toISOString().slice(0, 10)} | ${c.titulo}`);
+    if (gravar && sumidos.length) {
+      fs.writeFileSync(espelho.copia, JSON.stringify(sumidos, null, 1), "utf-8");
+      await prisma.compromisso.deleteMany({ where: { id: { in: sumidos.map((c) => c.id) } } });
+    }
+    console.log(`${gravar ? "Removidos" : "A remover"}: ${sumidos.length}${gravar && sumidos.length ? ` (copia em ${espelho.copia})` : ""}`);
   }
   console.log(`\n${gravar ? "Gravados" : "A gravar"}: ${criados} · ja existiam: ${pulados} · sem usuario: ${semUsuario} · vinculados TCE: ${vinculadosTce} · judiciais: ${vinculadosJud}`);
 }
