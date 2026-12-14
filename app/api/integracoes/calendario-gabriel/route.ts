@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
  * GET /api/integracoes/calendario-gabriel?chave=<CALENDARIO_GABRIEL_TOKEN>
  * Janela: 90 dias para tras e 400 dias para frente.
  */
-const GABRIEL_ID = "cmob0aygv0001khuojjubwb0i";
+// O Gabriel tem dois usuarios no painel (ADMIN e ADVOGADO): entram os compromissos dos dois.
+const NOME_GABRIEL = "Gabriel Vidal";
 const PAINEL = "https://painel-processos-sigma.vercel.app";
 
 function chaveOk(recebida: string): boolean {
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
   const agora = Date.now();
   const compromissos = await prisma.compromisso.findMany({
     where: {
-      advogadoId: GABRIEL_ID,
+      advogado: { nome: { startsWith: NOME_GABRIEL } },
       dataInicio: { gte: new Date(agora - 90 * 864e5), lte: new Date(agora + 400 * 864e5) },
     },
     orderBy: { dataInicio: "asc" },
