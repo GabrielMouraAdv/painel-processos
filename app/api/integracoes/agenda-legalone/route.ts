@@ -46,6 +46,7 @@ const SIGLA_POR_NOME: [RegExp, string][] = [
   [/gabriel/i, "GM"],
   [/helo[ií]sa/i, "HC"],
   [/henrique/i, "HA"],
+  [/ricardo/i, "RR"],
 ];
 
 function sigla(v: unknown): string | null {
